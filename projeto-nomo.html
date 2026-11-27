@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-title="nomo.page_title">Nomo • Landing Page & Área do Cliente | Renan W. Santana (Ren-San)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-r.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .nomo-wordmark {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      color: #111111;
+      line-height: 1;
+      margin: 0 auto 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+    .nomo-lp-frame {
+      border: 1px solid var(--border-color, #e0e0e0);
+      background: #fafafa;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 48px;
+    }
+    .nomo-lp-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color, #e0e0e0);
+      background: #ffffff;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #666666;
+      letter-spacing: 0.04em;
+    }
+    .nomo-lp-scroll {
+      max-height: 760px;
+      overflow-y: auto;
+      background: #ffffff;
+    }
+    .nomo-lp-scroll img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+    .nomo-area-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-top: 20px;
+    }
+    .nomo-screen-card {
+      border: 1px solid var(--border-color, #e5e5e5);
+      background: #ffffff;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nomo-screen-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    .nomo-screen-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+    .nomo-screen-cap {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-color, #efefef);
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.76rem;
+      color: #555555;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media (max-width: 768px) {
+      .nomo-area-grid {
+        grid-template-columns: 1fr;
+      }
+      .nomo-lp-scroll {
+        max-height: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER COM LOGO ANIMADO -->
+  <header class="header">
+    <div class="header-container">
+      <a href="index.html" class="header-logo-link" aria-label="Renan W. Santana (Ren-San) Home">
+        <img src="assets/LOGOR_animated_negative.svg" alt="Logo R Animado" class="header-logo-r">
+      </a>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-link active" data-i18n="nav.design">Design</a>
+        <a href="ilustracoes.html" class="nav-link" data-i18n="nav.illustrations">Ilustrações</a>
+        <a href="index.html#sobre" class="nav-link" data-i18n="nav.about">Sobre</a>
+        <a href="contato.html" class="nav-link" data-i18n="nav.contact">Contato</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="social-links">
+          <a href="https://cara.app/rensan" target="_blank" aria-label="Cara.app">Ca</a>
+          <a href="https://www.behance.net/rennsant" target="_blank" aria-label="Behance">Be</a>
+          <a href="https://www.instagram.com/rensanart/" target="_blank" aria-label="Instagram">Ig</a>
+          <a href="https://www.linkedin.com/in/renan-santana-4514b31b9/" target="_blank" aria-label="LinkedIn">In</a>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Seletor de idioma / Language selector">
+          <button type="button" class="lang-btn active" data-lang="pt" aria-label="Português">PT</button>
+          <span class="lang-divider">/</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO DO PROJETO NOMO -->
+  <main class="project-detail-container">
+    <a href="index.html" class="back-link" data-i18n="project.back_home">← Voltar ao portfólio</a>
+
+    <header class="project-hero-header">
+      <div class="project-theme-logo-wrapper">
+        <img src="assets/NOMO/NOMO.svg" alt="Logo Nomo" class="project-theme-logo" style="max-height: 44px; width: auto; margin: 0 auto; object-fit: contain;">
+      </div>
+
+      <p class="project-summary-text" data-i18n="nomo.summary" style="font-size: 0.88rem; line-height: 1.65;">
+        Landing Page promocional (Mês do Cliente) e fluxo completo de UX/UI para a Área Logada (Nomo em Dia) da operadora digital Nomo — unindo conversão comercial, consulta de faturas, pagamentos via Pix e cartão, geração de 2ª via e atendimento digital em uma experiência 100% fluida.
+      </p>
+    </header>
+
+    <!-- 01. LANDING PAGE -->
+    <section class="campaign-section" style="margin-bottom: 56px;">
+      <div class="campaign-header" style="margin-bottom: 20px;">
+        <p class="campaign-desc" data-i18n="nomo.lp_desc" style="font-size: 0.85rem; line-height: 1.6;">
+          Página completa de alta conversão com oferta de 1º mês grátis, comparativo de planos (Play, Turbo e Smart), fluxo de portabilidade digital, prova social, destaques na imprensa e FAQ interativo.
+        </p>
+      </div>
+
+      <div class="nomo-lp-frame">
+        <div class="nomo-lp-bar">
+          <span>LP — MÊS DO CLIENTE (NOMO)</span>
+          <span data-i18n="nomo.lp_hint">Role para navegar a página completa ↓</span>
+        </div>
+        <div class="nomo-lp-scroll">
+          <img src="assets/NOMO/nomo-lp-full.jpg" alt="Nomo - Landing Page Mês do Cliente" class="gallery-lightbox-trigger">
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. ÁREA DO CLIENTE (17 TELAS) -->
+    <section class="campaign-section">
+      <div class="campaign-header" style="margin-bottom: 20px;">
+        <p class="campaign-desc" data-i18n="nomo.area_desc" style="font-size: 0.85rem; line-height: 1.6;">
+          Arquitetura completa da área logada: autenticação por CPF + SMS, resumo de contratos, faturas em aberto, pagamento com Pix ou cartão de crédito, emissão de 2ª via em PDF/código de barras e canais de atendimento.
+        </p>
+      </div>
+
+      <div class="nomo-area-grid">
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-01.jpg" alt="Área do Cliente Nomo - Tela 01: Login CPF e Telefone" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>01 / 17</span><span>Login (CPF + Telefone)</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-02.jpg" alt="Área do Cliente Nomo - Tela 02: Verificação SMS" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>02 / 17</span><span>Verificação por SMS</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-03.jpg" alt="Área do Cliente Nomo - Tela 03: Seleção de Planos e Contratos" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>03 / 17</span><span>Planos & Contratos</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-04.jpg" alt="Área do Cliente Nomo - Tela 04: Dashboard Início e Faturas" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>04 / 17</span><span>Dashboard — Faturas</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-05.jpg" alt="Área do Cliente Nomo - Tela 05: Atendimento e Canais" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>05 / 17</span><span>Atendimento Digital</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-06.jpg" alt="Área do Cliente Nomo - Tela 06: Pagamento via Pix" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>06 / 17</span><span>Pagamento com Pix</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-07.jpg" alt="Área do Cliente Nomo - Tela 07: Aviso de Bandeiras Cartão" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>07 / 17</span><span>Aviso Cartão de Crédito</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-08.jpg" alt="Área do Cliente Nomo - Tela 08: Seleção de Contas" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>08 / 17</span><span>Seleção de Faturas</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-09.jpg" alt="Área do Cliente Nomo - Tela 09: Seleção de Cartão" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>09 / 17</span><span>Seleção de Cartão</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-10.jpg" alt="Área do Cliente Nomo - Tela 10: Registrar Cartão" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>10 / 17</span><span>Cadastro de Cartão</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-11.jpg" alt="Área do Cliente Nomo - Tela 11: Resumo de Pagamento" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>11 / 17</span><span>Resumo de Pagamento</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-12.jpg" alt="Área do Cliente Nomo - Tela 12: Segunda Via e Pix" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>12 / 17</span><span>2ª Via & Código Pix</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-13.jpg" alt="Área do Cliente Nomo - Tela 13: Receber Código via SMS" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>13 / 17</span><span>Envio via SMS</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-14.jpg" alt="Área do Cliente Nomo - Tela 14: Receber Código via E-mail" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>14 / 17</span><span>Envio via E-mail</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-15.jpg" alt="Área do Cliente Nomo - Tela 15: Gerar PDF Fatura" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>15 / 17</span><span>Fatura — Opções de Envio</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-16.jpg" alt="Área do Cliente Nomo - Tela 16: Confirmação PDF Gerado" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>16 / 17</span><span>PDF Gerado com Sucesso</span></div>
+        </div>
+        <div class="nomo-screen-card">
+          <img src="assets/NOMO/nomo-area-17.jpg" alt="Área do Cliente Nomo - Tela 17: Menu Lateral e Adicionais" class="gallery-lightbox-trigger">
+          <div class="nomo-screen-cap"><span>17 / 17</span><span>Menu Lateral & Compra de Adicionais</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="project-bottom-nav">
+      <a href="index.html" class="nav-btn" data-i18n="project.back_bottom">← Voltar para o portfólio</a>
+      <a href="projeto-cpfl.html" class="nav-btn" data-i18n="nomo.next">Próximo projeto (CPFL Soluções) →</a>
+    </nav>
+
+    <!-- SEÇÃO SOBRE MIM -->
+    <section id="sobre" class="about-section">
+      <div class="about-container">
+        <div class="about-layout">
+          <div class="about-photo-container">
+            <img src="assets/images/perfil-pic.gif" alt="Foto Renan W. Santana (Ren-San)" class="about-photo">
+          </div>
+
+          <div class="about-text-content">
+            <h2 data-i18n="about.title">SOBRE</h2>
+            <p class="about-bio" data-i18n="about.bio">
+              Olá! Sou o Renan — ou <strong>Ren-San</strong> no mundo online. Sou um criativo multimídia com uma certa obsessão por criar em múltiplos formatos: transito entre design, telas, movimento e novas mídias para testar linguagens em busca daquele impacto visual. Misturo experimentação estética com estratégia de design para posicionar marcas e solucionar desafios com projetos que não só chamam atenção na timeline, mas geram resultado de verdade e se destacam.
+            </p>
+            <div class="about-signature" style="font-size: 1.4rem; font-weight: 700; letter-spacing: 1.5px; margin-top: -20px; margin-bottom: 35px; color: var(--text-color);">
+              Ren-San <span>✶</span>
+            </div>
+
+            <div class="about-details">
+              <div class="services">
+                <h4 data-i18n="about.services_title">SERVIÇOS</h4>
+                <ul>
+                  <li data-i18n="about.s1">Direção de Arte</li>
+                  <li data-i18n="about.s2">Identidade Visual & Branding</li>
+                  <li data-i18n="about.s3">Design Digital & Social Media</li>
+                  <li data-i18n="about.s4">Ilustração & Concept Art</li>
+                </ul>
+              </div>
+              <div class="clients">
+                <h4 data-i18n="about.clients_title">CLIENTES SELECIONADOS</h4>
+                <ul>
+                  <li>CPFL Soluções</li>
+                  <li>Avery Dennison</li>
+                  <li>UPL Brasil</li>
+                  <li>Vérteos • Vezzy • Envō • Nomo</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo-left">
+        <a href="index.html" aria-label="REN Logo Frame 5">
+          <img src="assets/logo-r.svg" alt="R Logo" class="footer-logo-r">
+        </a>
+      </div>
+      <div class="footer-right-content">
+        <p data-i18n="footer.rights">© <span id="year"></span> Renan W. Santana (Ren-San). Todos os direitos reservados.</p>
+        <a href="#" class="back-top" data-i18n="footer.top">VOLTAR AO TOPO ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/translations.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Coleta todos os blocos e imagens da galeria na página
   const rawGalleryItems = Array.from(document.querySelectorAll(
-    '.project-gallery-grid .gallery-grid-item, .gallery-grid-item, .project-theme-logo-wrapper, .project-gallery-grid img'
+    '.project-gallery-grid .gallery-grid-item, .gallery-grid-item, .project-theme-logo-wrapper, .project-gallery-grid img, .nomo-lp-scroll, .nomo-screen-card'
   ));
 
   const galleryItems = [];
