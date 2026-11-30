@@ -100,11 +100,11 @@
 
     .shadow-plane {
       position: absolute;
-      width: calc(var(--fw) - 4px);
-      height: calc(var(--fh) - 4px);
+      width: calc(var(--fw) - 24px);
+      height: calc(var(--fh) - 24px);
       border-radius: 4px;
-      background: rgba(0, 0, 0, 0.13);
-      filter: blur(22px);
+      background: rgba(0, 0, 0, 0.08);
+      box-shadow: 0 0 44px 16px rgba(0, 0, 0, 0.12);
       pointer-events: none;
       will-change: transform;
       transition: width 0.25s ease, height 0.25s ease;
@@ -112,11 +112,11 @@
 
     .shadow-ambient {
       position: absolute;
-      width: calc(var(--fw) + 4px);
-      height: calc(var(--fh) + 4px);
+      width: calc(var(--fw) - 16px);
+      height: calc(var(--fh) - 16px);
       border-radius: 6px;
-      background: rgba(0, 0, 0, 0.05);
-      filter: blur(36px);
+      background: transparent;
+      box-shadow: 0 0 68px 24px rgba(0, 0, 0, 0.05);
       pointer-events: none;
       will-change: transform;
       transition: width 0.25s ease, height 0.25s ease;
@@ -1652,7 +1652,11 @@
     let targetUserRotX = 0;
 
     function getSrc(filename) {
-      return BASE_PATH + encodeURIComponent(filename);
+      return BASE_PATH + 'web/' + encodeURIComponent(filename.replace(/\.png$/i, '.jpg'));
+    }
+
+    function getThumbSrc(filename) {
+      return BASE_PATH + 'thumbs/' + encodeURIComponent(filename.replace(/\.png$/i, '.jpg'));
     }
 
     function applyFormat() {
@@ -1750,9 +1754,10 @@
         btn.title = `${p.title} (${p.type})`;
 
         const img = document.createElement('img');
-        img.src = getSrc(p.versions[0]);
+        img.src = getThumbSrc(p.versions[0]);
         img.alt = p.title;
         img.loading = 'lazy';
+        img.decoding = 'async';
         btn.appendChild(img);
 
         if (p.versions.length > 1) {
@@ -1896,7 +1901,7 @@
           card.title = `${item.title} (${item.sizeLabel}) — Clique para ver`;
           card.innerHTML = `
             <div class="deck-card-art">
-              <img src="${getSrc(item.file)}" alt="${item.title}" />
+              <img src="${getThumbSrc(item.file)}" alt="${item.title}" decoding="async" />
             </div>
             <span class="deck-card-badge">${item.qty}x ${item.sizeLabel}</span>
           `;
@@ -1943,7 +1948,7 @@
           const row = document.createElement('div');
           row.className = 'cart-item';
           row.innerHTML = `
-            <img src="${getSrc(item.file)}" alt="${item.title}" />
+            <img src="${getThumbSrc(item.file)}" alt="${item.title}" decoding="async" />
             <div class="cart-item-info">
               <div class="cart-item-title">${item.title}${item.versionLabel ? ' [' + item.versionLabel + ']' : ''}</div>
               <div class="cart-item-meta">${item.sizeLabel} · ${formatBRL(item.unitPrice)}</div>
@@ -2106,7 +2111,7 @@
         const starSvg = '<span class="tag-featured" title="Destaque" style="margin-left:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15" aria-label="Destaque"><polygon points="12,1.5 13.84,7.57 19.42,4.58 16.43,10.16 22.5,12 16.43,13.84 19.42,19.42 13.84,16.43 12,22.5 10.16,16.43 4.58,19.42 7.57,13.84 1.5,12 7.57,10.16 4.58,4.58 10.16,7.57"/></svg></span>';
         frame.innerHTML = `
           <div class="grid-card-art">
-            <img src="${getSrc(p.versions[0])}" alt="${p.title}" loading="lazy" />
+            <img src="${getThumbSrc(p.versions[0])}" alt="${p.title}" loading="lazy" decoding="async" />
           </div>
           <div class="grid-card-badges">
             <span class="tag-pill ${typeCls}">${p.type}</span>
@@ -2182,6 +2187,10 @@
 
     const startTime = performance.now();
     function animate(now) {
+      if (isGridView || document.hidden) {
+        requestAnimationFrame(animate);
+        return;
+      }
       const t = (now - startTime) * 0.001;
 
       userRotY += (targetUserRotY - userRotY) * 0.08;
