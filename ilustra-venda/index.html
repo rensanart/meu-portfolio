@@ -584,7 +584,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.28);
-      z-index: 50;
+      z-index: 2000;
       display: none;
       justify-content: flex-end;
     }
@@ -988,6 +988,36 @@
       border-color: rgba(250, 204, 21, 0.75);
     }
 
+    .frame-notice {
+      text-align: center;
+      font-size: 11px;
+      color: #666666;
+      margin: 0 0 6px;
+    }
+
+    .frame-quote-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      color: #111111;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .frame-quote-opt input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #111111;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     /* Mobile responsive adjustments */
     @media (max-width: 768px) {
       .prints-container {
@@ -1184,6 +1214,8 @@
       </button>
     </div>
 
+    <p id="frameNotice" class="frame-notice">* Apenas o print (não acompanha a estrutura do quadro)</p>
+
     <div class="bottom-bar">
       <div id="formatSwitcher" class="format-switcher">
         <button class="format-btn active" type="button" data-size="a3">A3 · R$55</button>
@@ -1223,7 +1255,11 @@
           <span>Total</span>
           <span id="totalVal">R$ 0,00</span>
         </div>
-        <div class="freight-note">Frete a combinar via WhatsApp</div>
+        <label class="frame-quote-opt">
+          <input id="includeFrameQuote" type="checkbox" />
+          <span>Quero orçamento com a moldura do quadro</span>
+        </label>
+        <div class="freight-note">* Apenas o print (não acompanha moldura) · Frete a combinar</div>
         <button id="checkoutBtn" class="checkout-btn" type="button" disabled>FAZER PEDIDO NO WHATSAPP</button>
       </div>
     </div>
@@ -1626,7 +1662,10 @@
       }
       lines.push(`Total: ${formatBRL(total)}`);
       lines.push('');
-      lines.push('Obs: Frete a combinar.');
+      const includeFrame = document.getElementById('includeFrameQuote').checked;
+      lines.push(includeFrame
+        ? 'Obs: Gostaria de orçamento COM a estrutura/moldura do quadro. Frete a combinar.'
+        : 'Obs: Apenas os prints (sem estrutura/moldura do quadro). Frete a combinar.');
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
       window.open(url, '_blank');
