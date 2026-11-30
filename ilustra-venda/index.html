@@ -321,6 +321,75 @@
       );
     }
 
+    /* Magnet mode: no black frame, rounded corners, subtle gloss & dark-brown magnet backing */
+    .magnet-backing {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      background: #24150e;
+      pointer-events: none;
+    }
+
+    .stage.is-magnet .magnet-backing {
+      display: block;
+    }
+
+    .stage.is-magnet .rail-front,
+    .stage.is-magnet .rabbet-left,
+    .stage.is-magnet .rabbet-right,
+    .stage.is-magnet .rabbet-top,
+    .stage.is-magnet .rabbet-bottom,
+    .stage.is-magnet .side-left,
+    .stage.is-magnet .side-right,
+    .stage.is-magnet .side-top,
+    .stage.is-magnet .side-bottom {
+      display: none;
+    }
+
+    .stage.is-magnet .side-back {
+      background: #1d100a;
+      border-radius: 0;
+      transform: translateZ(-2px) rotateY(180deg);
+    }
+
+    .stage.is-magnet .art-slot {
+      left: 0;
+      top: 0;
+      width: var(--fw);
+      height: var(--fh);
+      border-radius: 0;
+      transform: translateZ(7px);
+    }
+
+    .stage.is-magnet .art-slot::after {
+      border-radius: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .stage.is-magnet .glass-reflection {
+      left: 0;
+      top: 0;
+      width: var(--fw);
+      height: var(--fh);
+      border-radius: 0;
+      transform: translateZ(8px);
+    }
+
+    .stage.is-magnet .glass-sheen {
+      opacity: 0.72;
+    }
+
+    .stage.is-magnet .shadow-plane,
+    .stage.is-magnet .shadow-ambient {
+      border-radius: 0;
+    }
+
+    .stage.is-magnet .alt-frame-peek {
+      padding: 0;
+      background: #24150e;
+    }
+
     /* Black circular price splash without shadow + subtle pulse */
     .price-badge {
       position: absolute;
@@ -412,12 +481,15 @@
     }
 
     .format-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       border: none;
       background: transparent;
       color: #666666;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 9999px;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
@@ -577,6 +649,163 @@
     .add-btn.added {
       background: #16a34a;
       border-color: #16a34a;
+    }
+
+    /* Top prominent discount banner */
+    .top-discount-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px auto 0;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #f5f5f4;
+      color: #111111;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      z-index: 30;
+    }
+
+    .top-discount-banner.visible {
+      display: inline-flex;
+    }
+
+    .top-discount-banner.is-active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.28);
+    }
+
+    .top-discount-banner:hover {
+      transform: scale(1.03);
+    }
+
+    /* Visual deck ("baralho") of chosen prints on the 3D stage */
+    .deck-stack {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 2;
+      transform-style: preserve-3d;
+    }
+
+    .deck-card {
+      position: absolute;
+      width: 142px;
+      height: 200px;
+      margin-left: -71px;
+      margin-top: -100px;
+      background: #141416;
+      padding: 6px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .deck-card.is-horizontal {
+      width: 200px;
+      height: 142px;
+      margin-left: -100px;
+      margin-top: -71px;
+    }
+
+    .deck-card.is-square {
+      width: 156px;
+      height: 156px;
+      margin-left: -78px;
+      margin-top: -78px;
+    }
+
+    .deck-group-label {
+      position: absolute;
+      background: #111111;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      pointer-events: none;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    .deck-card.is-magnet {
+      background: #24150e;
+      padding: 0;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .deck-card-art {
+      width: 100%;
+      height: 100%;
+      background: #f5f5f4;
+      overflow: hidden;
+    }
+
+    .deck-card.is-magnet .deck-card-art {
+      border-radius: 0;
+    }
+
+    .deck-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.025);
+      display: block;
+    }
+
+    .deck-card-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(17, 17, 17, 0.88);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+    }
+
+    @media (max-width: 768px) {
+      .deck-card {
+        width: 62px;
+        height: 88px;
+        margin-left: -31px;
+        margin-top: -44px;
+        padding: 3px;
+      }
+      .deck-card.is-horizontal {
+        width: 88px;
+        height: 62px;
+        margin-left: -44px;
+        margin-top: -31px;
+      }
+      .deck-card.is-square {
+        width: 68px;
+        height: 68px;
+        margin-left: -34px;
+        margin-top: -34px;
+      }
+      .deck-card-badge {
+        font-size: 8px;
+        padding: 1px 5px;
+        bottom: 4px;
+        left: 4px;
+      }
+      .deck-group-label {
+        font-size: 9px;
+        padding: 2px 6px;
+      }
     }
 
     /* Order Drawer */
@@ -1026,14 +1255,22 @@
 
       .top-bar {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
         gap: 10px;
       }
 
       .top-right-actions {
         width: 100%;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 6px;
+      }
+
+      .top-discount-banner {
+        font-size: 11px;
+        padding: 6px 12px;
+        text-align: center;
       }
 
       .stage {
@@ -1067,17 +1304,18 @@
 
       .bottom-bar {
         flex-wrap: wrap;
+        justify-content: center;
         gap: 10px;
         padding: 8px 0 14px;
       }
 
       .format-switcher {
         order: 1;
+        justify-content: center;
       }
 
       .add-btn {
         order: 2;
-        margin-left: auto;
       }
 
       .thumbs-strip {
@@ -1156,9 +1394,14 @@
       </div>
     </div>
 
+    <button id="topDiscountBanner" class="top-discount-banner" type="button" title="Abrir resumo do pedido"></button>
+
     <div id="stage" class="stage">
       <div id="shadowAmbient" class="shadow-ambient"></div>
       <div id="shadowPlane" class="shadow-plane"></div>
+
+      <!-- Visual deck ("baralho") of selected prints -->
+      <div id="deckStack" class="deck-stack"></div>
 
       <!-- Suggested alternate version peeking behind -->
       <div id="altPeek" class="alt-frame-peek" title="Clique para ver a outra versão">
@@ -1185,6 +1428,12 @@
         <div class="face side-top"></div>
         <div class="face side-bottom"></div>
         <div class="face side-back"></div>
+
+        <!-- Dark brown magnet rubber layers underneath -->
+        <div class="magnet-backing" style="transform: translateZ(0px); background: #1d100a;"></div>
+        <div class="magnet-backing" style="transform: translateZ(2px); background: #24150e;"></div>
+        <div class="magnet-backing" style="transform: translateZ(4px); background: #2d1b12;"></div>
+        <div class="magnet-backing" style="transform: translateZ(6px); background: #362116;"></div>
 
         <div class="face rabbet-left"></div>
         <div class="face rabbet-right"></div>
@@ -1217,10 +1466,27 @@
     <p id="frameNotice" class="frame-notice">* Apenas o print (não acompanha a estrutura do quadro)</p>
 
     <div class="bottom-bar">
-      <div id="formatSwitcher" class="format-switcher">
-        <button class="format-btn active" type="button" data-size="a3">A3 · R$55</button>
-        <button class="format-btn" type="button" data-size="a4">A4 · R$30</button>
-        <button class="format-btn" type="button" data-size="square">1:1 · R$30</button>
+      <div id="formatSwitcher" class="format-switcher" style="flex-wrap: wrap;">
+        <button class="format-btn active" type="button" data-size="a3" title="A3 · R$ 50,00">
+          <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="12" rx="1"/></svg>
+          <span>A3</span>
+        </button>
+        <button class="format-btn" type="button" data-size="a4" title="A4 · R$ 28,00">
+          <svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="10" rx="1"/></svg>
+          <span>A4</span>
+        </button>
+        <button class="format-btn" type="button" data-size="square" title="Quadrado 1:1 · R$ 28,00">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
+          <span>1:1</span>
+        </button>
+        <button class="format-btn" type="button" data-size="ima-a6" title="Ímã A6 · R$ 18,00">
+          <svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="7" height="9" rx="1"/></svg>
+          <span>Ímã A6</span>
+        </button>
+        <button class="format-btn" type="button" data-size="ima-square" title="Ímã 1:1 · R$ 18,00">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="8" rx="1"/></svg>
+          <span>Ímã 1:1</span>
+        </button>
       </div>
 
       <button id="addBtn" class="add-btn" type="button">+ ADICIONAR</button>
@@ -1305,11 +1571,14 @@
     ];
 
     const DIMENSIONS = {
-      'a3-vertical':   { w: '520px', h: '736px', mw: '250px', mh: '354px', size: 'A3',  price: 'R$55' },
-      'a3-horizontal': { w: '736px', h: '520px', mw: '300px', mh: '212px', size: 'A3',  price: 'R$55' },
-      'a4-vertical':   { w: '412px', h: '584px', mw: '210px', mh: '298px', size: 'A4',  price: 'R$30' },
-      'a4-horizontal': { w: '584px', h: '412px', mw: '260px', mh: '184px', size: 'A4',  price: 'R$30' },
-      'square':        { w: '540px', h: '540px', mw: '250px', mh: '250px', size: '1:1', price: 'R$30' }
+      'a3-vertical':       { w: '520px', h: '736px', mw: '250px', mh: '354px', size: 'A3',      price: 'R$50' },
+      'a3-horizontal':     { w: '736px', h: '520px', mw: '300px', mh: '212px', size: 'A3',      price: 'R$50' },
+      'a4-vertical':       { w: '412px', h: '584px', mw: '210px', mh: '298px', size: 'A4',      price: 'R$28' },
+      'a4-horizontal':     { w: '584px', h: '412px', mw: '260px', mh: '184px', size: 'A4',      price: 'R$28' },
+      'square':            { w: '540px', h: '540px', mw: '250px', mh: '250px', size: '1:1',     price: 'R$28' },
+      'ima-a6-vertical':   { w: '240px', h: '340px', mw: '160px', mh: '226px', size: 'ÍMÃ A6',  price: 'R$18' },
+      'ima-a6-horizontal': { w: '340px', h: '240px', mw: '210px', mh: '148px', size: 'ÍMÃ A6',  price: 'R$18' },
+      'ima-square':        { w: '260px', h: '260px', mw: '170px', mh: '170px', size: 'ÍMÃ 1:1', price: 'R$18' }
     };
 
     const stage = document.getElementById('stage');
@@ -1334,6 +1603,8 @@
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const addBtn = document.getElementById('addBtn');
+    const topDiscountBanner = document.getElementById('topDiscountBanner');
+    const deckStack = document.getElementById('deckStack');
     const cartPill = document.getElementById('cartPill');
     const drawerBackdrop = document.getElementById('drawerBackdrop');
     const drawerClose = document.getElementById('drawerClose');
@@ -1352,8 +1623,8 @@
     let isGridView = false;
 
     const WHATSAPP_NUMBER = '5519981929803';
-    const SIZE_PRICES = { a3: 55, a4: 30, square: 30 };
-    const SIZE_LABELS = { a3: 'A3', a4: 'A4', square: '1:1' };
+    const SIZE_PRICES = { a3: 50, a4: 28, square: 28, 'ima-a6': 18, 'ima-square': 18 };
+    const SIZE_LABELS = { a3: 'A3', a4: 'A4', square: '1:1', 'ima-a6': 'Ímã A6', 'ima-square': 'Ímã 1:1' };
 
     const cart = []; // { key, printIndex, title, versionLabel, file, sizeLabel, unitPrice, qty }
 
@@ -1376,26 +1647,38 @@
 
     function applyFormat() {
       const print = PRINTS[currentIndex];
+      const isSquarePrint = print.orientation === 'square';
       let key;
-      if (print.orientation === 'square') {
-        key = 'square';
-        currentSize = 'square';
+      if (isSquarePrint) {
+        if (currentSize === 'ima-a6') currentSize = 'ima-square';
+        else if (currentSize !== 'square' && currentSize !== 'ima-square') currentSize = 'square';
+        key = currentSize;
       } else {
-        if (currentSize === 'square') currentSize = 'a3';
+        if (currentSize === 'ima-square') currentSize = 'ima-a6';
+        else if (currentSize === 'square') currentSize = 'a3';
         key = `${currentSize}-${print.orientation}`;
       }
 
       const dim = DIMENSIONS[key];
       const isMobile = window.innerWidth <= 768;
+      const isMagnet = currentSize === 'ima-a6' || currentSize === 'ima-square';
+      stage.classList.toggle('is-magnet', isMagnet);
       stage.style.setProperty('--fw', isMobile ? dim.mw : dim.w);
       stage.style.setProperty('--fh', isMobile ? dim.mh : dim.h);
       priceSize.textContent = dim.size;
       priceValue.textContent = dim.price;
 
+      const noticeEl = document.getElementById('frameNotice');
+      if (noticeEl) {
+        noticeEl.textContent = isMagnet
+          ? '* Ímã de geladeira com manta magnética escura no verso'
+          : '* Apenas o print (não acompanha a estrutura do quadro)';
+      }
+
       formatSwitcher.querySelectorAll('.format-btn').forEach((btn) => {
         const s = btn.dataset.size;
-        btn.disabled = (print.orientation === 'square' && s !== 'square') ||
-                       (print.orientation !== 'square' && s === 'square');
+        const isSquareBtn = (s === 'square' || s === 'ima-square');
+        btn.disabled = isSquarePrint ? !isSquareBtn : isSquareBtn;
         btn.classList.toggle('active', s === currentSize);
       });
     }
@@ -1538,6 +1821,85 @@
         : `<span>PEDIDO (${totalQty}) · ${formatBRL(total)}</span>` +
           (hasDiscount ? '<span class="cart-discount-tag">-10%</span>' : '');
 
+      // Prominent top discount banner
+      topDiscountBanner.classList.toggle('visible', totalQty > 0);
+      topDiscountBanner.classList.toggle('is-active', hasDiscount);
+      if (hasDiscount) {
+        topDiscountBanner.innerHTML = `<span>★ 10% OFF APLICADO (${totalQty} PRINTS)</span><span>·</span><span>TOTAL ${formatBRL(total)}</span>`;
+      } else if (totalQty > 0) {
+        const missing = 3 - totalQty;
+        topDiscountBanner.innerHTML = `<span>${totalQty} ${totalQty === 1 ? 'PRINT' : 'PRINTS'} NO BARALHO · ${formatBRL(total)}</span><span>·</span><span>FALTA${missing > 1 ? 'M' : ''} ${missing} PARA 10% OFF</span>`;
+      }
+
+      // Visual deck ("baralho") grouped separately by A3, A4, 1:1, and Ímãs
+      deckStack.innerHTML = '';
+      const isMobile = window.innerWidth <= 768;
+      const groupOrder = ['A3', 'A4', '1:1', 'ÍMÃ'];
+      const groupsMap = { A3: [], A4: [], '1:1': [], 'ÍMÃ': [] };
+
+      cart.forEach((item) => {
+        if (item.sizeLabel.indexOf('Ímã') === 0) groupsMap['ÍMÃ'].push(item);
+        else if (groupsMap[item.sizeLabel]) groupsMap[item.sizeLabel].push(item);
+      });
+
+      const activeGroups = groupOrder.filter((g) => groupsMap[g].length > 0);
+      activeGroups.forEach((groupName, gIdx) => {
+        const items = groupsMap[groupName].slice(-5);
+        const totalInGroup = groupsMap[groupName].reduce((s, it) => s + it.qty, 0);
+
+        let gx, gy;
+        if (isMobile) {
+          gx = -142;
+          const totalG = activeGroups.length;
+          gy = -((totalG - 1) * 86) / 2 + gIdx * 86;
+        } else {
+          const col = Math.floor(gIdx / 2);
+          const row = gIdx % 2;
+          gx = -390 - col * 185;
+          gy = activeGroups.length === 1 ? 0 : (row === 0 ? -135 : 135);
+        }
+
+        items.forEach((item, i) => {
+          const p = PRINTS[item.printIndex];
+          const isHoriz = p && p.orientation === 'horizontal';
+          const isSquare = p && p.orientation === 'square';
+          const isMagnet = groupName === 'ÍMÃ';
+          const card = document.createElement('div');
+          card.className = 'deck-card' +
+            (isHoriz ? ' is-horizontal' : '') +
+            (isSquare ? ' is-square' : '') +
+            (isMagnet ? ' is-magnet' : '');
+          const x = gx - i * (isMobile ? 5 : 9);
+          const y = gy + i * (isMobile ? 7 : 11);
+          const z = -40 - i * 16;
+          const rotZ = -7 + i * 4.5;
+          const groupScale = groupName === 'A3' ? 1 : (groupName === 'A4' ? 0.82 : (groupName === '1:1' ? 0.86 : 0.56));
+          card.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(15deg) rotateZ(${rotZ}deg) scale(${groupScale})`;
+          card.title = `${item.title} (${item.sizeLabel}) — Clique para ver`;
+          card.innerHTML = `
+            <div class="deck-card-art">
+              <img src="${getSrc(item.file)}" alt="${item.title}" />
+            </div>
+            <span class="deck-card-badge">${item.qty}x ${item.sizeLabel}</span>
+          `;
+          card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = item.printIndex;
+            currentVersion = item.versionLabel === 'Ver. B' ? 1 : 0;
+            switchImpulse = -16;
+            renderPrint();
+          });
+          deckStack.appendChild(card);
+        });
+
+        const lbl = document.createElement('div');
+        lbl.className = 'deck-group-label';
+        lbl.style.left = `${gx}px`;
+        lbl.style.top = `${gy - (isMobile ? 52 : 114)}px`;
+        lbl.textContent = `${groupName} (${totalInGroup})`;
+        deckStack.appendChild(lbl);
+      });
+
       // Thumbnail selected dots
       thumbsStrip.querySelectorAll('.thumb-item').forEach((el, idx) => {
         const count = cart.reduce((sum, it) => sum + (it.printIndex === idx ? it.qty : 0), 0);
@@ -1602,7 +1964,7 @@
       const hasVersions = print.versions.length > 1;
       const versionLabel = hasVersions ? (currentVersion === 0 ? 'Ver. A' : 'Ver. B') : '';
       const file = print.versions[currentVersion];
-      const sizeKey = print.orientation === 'square' ? 'square' : currentSize;
+      const sizeKey = currentSize;
       const sizeLabel = SIZE_LABELS[sizeKey];
       const unitPrice = SIZE_PRICES[sizeKey];
       const key = `${currentIndex}-${currentVersion}-${sizeKey}`;
@@ -1639,6 +2001,7 @@
     });
 
     cartPill.addEventListener('click', () => drawerBackdrop.classList.add('open'));
+    topDiscountBanner.addEventListener('click', () => drawerBackdrop.classList.add('open'));
     drawerClose.addEventListener('click', () => drawerBackdrop.classList.remove('open'));
     drawerBackdrop.addEventListener('click', (e) => {
       if (e.target === drawerBackdrop) drawerBackdrop.classList.remove('open');
