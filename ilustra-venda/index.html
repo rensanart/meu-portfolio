@@ -200,6 +200,11 @@
       transition: width 0.25s ease, height 0.25s ease, left 0.25s ease, top 0.25s ease;
     }
 
+    .stage.no-transition,
+    .stage.no-transition * {
+      transition: none !important;
+    }
+
     .rail-front {
       background: #141416;
     }
@@ -472,10 +477,10 @@
     .format-switcher {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px;
+      gap: 6px;
+      padding: 5px;
       border-radius: 9999px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.12);
       background: #ffffff;
       flex-shrink: 0;
     }
@@ -483,29 +488,34 @@
     .format-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      border: none;
-      background: transparent;
-      color: #666666;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
+      gap: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #fafafa;
+      color: #111111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
       border-radius: 9999px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .format-btn:hover {
-      color: #111111;
+    .format-btn:hover:not(:disabled) {
+      border-color: #111111;
+      background: #f0f0f0;
+      transform: translateY(-1px);
     }
 
     .format-btn.active {
       background: #111111;
+      border-color: #111111;
       color: #ffffff;
     }
 
     .format-btn:disabled {
-      opacity: 0.3;
+      opacity: 0.22;
+      border-color: transparent;
+      background: transparent;
       cursor: not-allowed;
     }
 
@@ -1468,23 +1478,23 @@
     <div class="bottom-bar">
       <div id="formatSwitcher" class="format-switcher" style="flex-wrap: wrap;">
         <button class="format-btn active" type="button" data-size="a3" title="A3 · R$ 50,00">
-          <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="12" rx="1"/></svg>
+          <svg width="18" height="21" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="12" rx="1"/></svg>
           <span>A3</span>
         </button>
         <button class="format-btn" type="button" data-size="a4" title="A4 · R$ 28,00">
-          <svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="10" rx="1"/></svg>
+          <svg width="15" height="18" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="10" rx="1"/></svg>
           <span>A4</span>
         </button>
         <button class="format-btn" type="button" data-size="square" title="Quadrado 1:1 · R$ 28,00">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
+          <svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
           <span>1:1</span>
         </button>
         <button class="format-btn" type="button" data-size="ima-a6" title="Ímã A6 · R$ 18,00">
-          <svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="7" height="9" rx="1"/></svg>
+          <svg width="13" height="16" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="7" height="9" rx="1"/></svg>
           <span>Ímã A6</span>
         </button>
         <button class="format-btn" type="button" data-size="ima-square" title="Ímã 1:1 · R$ 18,00">
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="8" rx="1"/></svg>
+          <svg width="15" height="15" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="8" height="8" rx="1"/></svg>
           <span>Ímã 1:1</span>
         </button>
       </div>
@@ -1661,10 +1671,18 @@
 
       const dim = DIMENSIONS[key];
       const isMobile = window.innerWidth <= 768;
+      const wasMagnet = stage.classList.contains('is-magnet');
       const isMagnet = currentSize === 'ima-a6' || currentSize === 'ima-square';
+      if (wasMagnet !== isMagnet) {
+        stage.classList.add('no-transition');
+      }
       stage.classList.toggle('is-magnet', isMagnet);
       stage.style.setProperty('--fw', isMobile ? dim.mw : dim.w);
       stage.style.setProperty('--fh', isMobile ? dim.mh : dim.h);
+      if (wasMagnet !== isMagnet) {
+        void stage.offsetWidth;
+        requestAnimationFrame(() => stage.classList.remove('no-transition'));
+      }
       priceSize.textContent = dim.size;
       priceValue.textContent = dim.price;
 
