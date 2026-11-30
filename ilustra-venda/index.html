@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produtos | Renan W. Santana (Ren-San)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon-r.svg" />
+  <link rel="stylesheet" href="../css/style.css?v=8" />
+  <style>
+    * {
+      user-select: none;
+    }
+
+    html, body {
+      background: #ffffff;
+      color: #111111;
+      min-height: 100%;
+    }
+
+    .prints-container {
+      width: 100%;
+      max-width: var(--container-max-width, 1400px);
+      margin: 0 auto;
+      padding: calc(var(--header-height, 80px) + 12px) 24px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar: minimal counter + print title */
+    .top-bar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 4px;
+      font-size: 12px;
+      color: #666666;
+    }
+
+    .print-title {
+      color: #111111;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .version-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: #ffffff;
+    }
+
+    .version-pill.visible {
+      display: inline-flex;
+    }
+
+    .ver-btn {
+      border: none;
+      background: transparent;
+      color: #666666;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .ver-btn.active {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    /* 3D Stage */
+    .stage {
+      --fw: 520px;
+      --fh: 736px;
+      --fb: 18px;
+      position: relative;
+      flex: 1;
+      min-height: 800px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+      cursor: grab;
+      overflow: visible;
+      padding: 48px 0;
+    }
+
+    .stage.dragging {
+      cursor: grabbing;
+    }
+
+    .shadow-plane {
+      position: absolute;
+      width: calc(var(--fw) - 4px);
+      height: calc(var(--fh) - 4px);
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.13);
+      filter: blur(22px);
+      pointer-events: none;
+      will-change: transform;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    .shadow-ambient {
+      position: absolute;
+      width: calc(var(--fw) + 4px);
+      height: calc(var(--fh) + 4px);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.05);
+      filter: blur(36px);
+      pointer-events: none;
+      will-change: transform;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    /* Suggested alternate version peeking behind the main frame */
+    .alt-frame-peek {
+      position: absolute;
+      width: var(--fw);
+      height: var(--fh);
+      background: #141416;
+      padding: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      display: none;
+      opacity: 0.92;
+      transition: opacity 0.2s ease, width 0.25s ease, height 0.25s ease;
+      will-change: transform;
+    }
+
+    .alt-frame-peek.visible {
+      display: block;
+    }
+
+    .alt-frame-peek:hover {
+      opacity: 1;
+    }
+
+    .alt-frame-peek-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #f5f5f4;
+      overflow: hidden;
+    }
+
+    .alt-frame-peek-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    .alt-frame-peek img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.025);
+      display: block;
+    }
+
+    .alt-tag {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      z-index: 2;
+    }
+
+    /* Main 3D Frame */
+    .frame-3d {
+      position: relative;
+      width: var(--fw);
+      height: var(--fh);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: width 0.25s ease, height 0.25s ease;
+      z-index: 5;
+    }
+
+    .face {
+      position: absolute;
+      backface-visibility: hidden;
+      transition: width 0.25s ease, height 0.25s ease, left 0.25s ease, top 0.25s ease;
+    }
+
+    .rail-front {
+      background: #141416;
+    }
+
+    .rail-top    { left: 0; top: 0; width: var(--fw); height: var(--fb); transform: translateZ(18px); }
+    .rail-bottom { left: 0; bottom: 0; width: var(--fw); height: var(--fb); transform: translateZ(18px); }
+    .rail-left   { left: 0; top: var(--fb); width: var(--fb); height: calc(var(--fh) - var(--fb) * 2); transform: translateZ(18px); }
+    .rail-right  { right: 0; top: var(--fb); width: var(--fb); height: calc(var(--fh) - var(--fb) * 2); transform: translateZ(18px); }
+
+    .side-left {
+      left: -18px; top: 0; width: 36px; height: var(--fh);
+      background: linear-gradient(90deg, #0b0b0d 0%, #1b1b1e 100%);
+      transform: rotateY(-90deg);
+    }
+    .side-right {
+      left: calc(var(--fw) - 18px); top: 0; width: 36px; height: var(--fh);
+      background: linear-gradient(90deg, #1b1b1e 0%, #0b0b0d 100%);
+      transform: rotateY(90deg);
+    }
+    .side-top {
+      left: 0; top: -18px; width: var(--fw); height: 36px;
+      background: linear-gradient(180deg, #27272a 0%, #161618 100%);
+      transform: rotateX(90deg);
+    }
+    .side-bottom {
+      left: 0; top: calc(var(--fh) - 18px); width: var(--fw); height: 36px;
+      background: linear-gradient(180deg, #09090b 0%, #121214 100%);
+      transform: rotateX(-90deg);
+    }
+    .side-back {
+      left: 0; top: 0; width: var(--fw); height: var(--fh);
+      background: #141416;
+      transform: translateZ(-18px) rotateY(180deg);
+    }
+
+    .rabbet-left {
+      left: calc(var(--fb) - 5px); top: var(--fb); width: 10px; height: calc(var(--fh) - var(--fb) * 2);
+      background: #0c0c0e; transform: translateZ(13px) rotateY(90deg);
+    }
+    .rabbet-right {
+      left: calc(var(--fw) - var(--fb) - 5px); top: var(--fb); width: 10px; height: calc(var(--fh) - var(--fb) * 2);
+      background: #18181b; transform: translateZ(13px) rotateY(-90deg);
+    }
+    .rabbet-top {
+      left: var(--fb); top: calc(var(--fb) - 5px); width: calc(var(--fw) - var(--fb) * 2); height: 10px;
+      background: #09090b; transform: translateZ(13px) rotateX(-90deg);
+    }
+    .rabbet-bottom {
+      left: var(--fb); top: calc(var(--fh) - var(--fb) - 5px); width: calc(var(--fw) - var(--fb) * 2); height: 10px;
+      background: #202024; transform: translateZ(13px) rotateX(90deg);
+    }
+
+    .art-slot {
+      position: absolute;
+      left: var(--fb);
+      top: var(--fb);
+      width: calc(var(--fw) - var(--fb) * 2);
+      height: calc(var(--fh) - var(--fb) * 2);
+      transform: translateZ(8px);
+      background: #f5f5f4;
+      overflow: hidden;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    .art-slot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.16), inset 0 0 1px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+    }
+
+    .art-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.025);
+      display: block;
+    }
+
+    /* Glass reflection */
+    .glass-reflection {
+      position: absolute;
+      left: var(--fb);
+      top: var(--fb);
+      width: calc(var(--fw) - var(--fb) * 2);
+      height: calc(var(--fh) - var(--fb) * 2);
+      transform: translateZ(12px);
+      pointer-events: none;
+      overflow: hidden;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    .glass-sheen {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 255, 255, 0.06) 38%,
+        rgba(255, 255, 255, 0.24) 45%,
+        rgba(255, 255, 255, 0.09) 49%,
+        rgba(255, 255, 255, 0) 56%,
+        rgba(255, 255, 255, 0.08) 64%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      will-change: transform;
+    }
+
+    .glass-edge {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.02) 32%,
+        rgba(255, 255, 255, 0) 65%
+      );
+    }
+
+    /* Black circular price splash without shadow + subtle pulse */
+    .price-badge {
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: #111111;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transform: translateZ(26px) rotate(-8deg);
+      pointer-events: none;
+      z-index: 20;
+      will-change: transform;
+    }
+
+    .price-badge-size {
+      font-size: 16px;
+      font-weight: 400;
+      opacity: 0.72;
+    }
+
+    .price-badge-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      display: inline-block;
+      animation: pricePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pricePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Carousel Arrows */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.92);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s ease, background 0.15s ease;
+      z-index: 25;
+    }
+
+    .nav-btn:hover {
+      background: #ffffff;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .nav-prev { left: 20px; }
+    .nav-next { right: 20px; }
+
+    /* Bottom bar: Format switcher + Thumbnail carousel */
+    .bottom-bar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 24px 18px;
+      background: #ffffff;
+    }
+
+    .format-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .format-btn {
+      border: none;
+      background: transparent;
+      color: #666666;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .format-btn:hover {
+      color: #111111;
+    }
+
+    .format-btn.active {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .format-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .thumbs-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .thumbs-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .thumb-item {
+      position: relative;
+      width: 40px;
+      height: 52px;
+      flex-shrink: 0;
+      border: 2px solid transparent;
+      background: #f5f5f4;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      opacity: 0.65;
+    }
+
+    .thumb-item:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .thumb-item.active {
+      opacity: 1;
+      border-color: #111111;
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-selected-dot {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+    }
+
+    /* Add-to-order button & Top-right cart pill */
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      border: 1px solid #111111;
+      background: #111111;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .cart-pill:hover {
+      transform: scale(1.03);
+    }
+
+    .cart-pill.empty {
+      background: #ffffff;
+      color: #111111;
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+
+    .cart-discount-tag {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 9999px;
+    }
+
+    .add-btn {
+      border: 1px solid #111111;
+      background: #111111;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .add-btn.added {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+
+    /* Order Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid #eeeeee;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .drawer-close {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      color: #666666;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .drawer-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-empty {
+      font-size: 12px;
+      color: #666666;
+      text-align: center;
+      margin-top: 40px;
+      line-height: 1.6;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f2f2f2;
+    }
+
+    .cart-item img {
+      width: 44px;
+      height: 58px;
+      object-fit: cover;
+      background: #f5f5f4;
+      flex-shrink: 0;
+    }
+
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cart-item-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-item-meta {
+      font-size: 11px;
+      color: #666666;
+      margin-top: 2px;
+    }
+
+    .cart-qty {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: #111111;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .qty-val {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .drawer-footer {
+      padding: 16px 22px 22px;
+      border-top: 1px solid #eeeeee;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #666666;
+    }
+
+    .summary-row.discount {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .summary-row.total {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111111;
+      padding-top: 6px;
+      border-top: 1px solid #e5e5e5;
+    }
+
+    .promo-hint {
+      font-size: 11px;
+      color: #666666;
+      background: #f0f0f0;
+      padding: 7px 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .promo-hint.active {
+      background: #ecfdf5;
+      color: #15803d;
+    }
+
+    .freight-note {
+      font-size: 11px;
+      color: #666666;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .checkout-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 9999px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Grid View Toggle & All Prints Grid */
+    .view-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: #111111;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .view-toggle-btn:hover {
+      border-color: #111111;
+    }
+
+    .view-toggle-btn.active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .all-prints-grid {
+      display: none;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 28px 0 48px;
+      width: 100%;
+    }
+
+    .all-prints-grid.visible {
+      display: flex;
+    }
+
+    .grid-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 240px;
+    }
+
+    .grid-card.is-square {
+      width: 340px;
+    }
+
+    .grid-card.is-horizontal {
+      width: 480px;
+      max-width: 100%;
+    }
+
+    .grid-card-frame {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background: #141416;
+      padding: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .grid-card,
+      .grid-card.is-square,
+      .grid-card.is-horizontal {
+        width: 100%;
+      }
+      .grid-card-frame {
+        height: auto;
+        aspect-ratio: 297 / 420;
+      }
+      .grid-card.is-square .grid-card-frame {
+        aspect-ratio: 1 / 1;
+      }
+      .grid-card.is-horizontal .grid-card-frame {
+        aspect-ratio: 420 / 297;
+      }
+    }
+
+    .grid-card-frame:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.13);
+    }
+
+    .grid-card-art {
+      width: 100%;
+      height: 100%;
+      background: #f5f5f4;
+      overflow: hidden;
+    }
+
+    .grid-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.025);
+      display: block;
+    }
+
+    .grid-card-versions {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 9999px;
+    }
+
+    .grid-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-card-info {
+      min-width: 0;
+    }
+
+    .grid-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-card-price {
+      font-size: 11px;
+      color: #666666;
+    }
+
+    .grid-add-btn {
+      border: 1px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .grid-add-btn:hover {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    /* OC / FANART / DESTAQUE badges */
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      letter-spacing: 0.02em;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    .tag-oc {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .tag-fanart {
+      background: #f0f0f0;
+      color: #111111;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .tag-featured {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      padding: 0;
+      margin-left: 6px;
+      line-height: 1;
+    }
+
+    .grid-card-badges {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .grid-card-badges .tag-pill {
+      margin-left: 0;
+    }
+
+    .thumb-item.is-featured {
+      border-color: rgba(250, 204, 21, 0.75);
+    }
+
+    /* Mobile responsive adjustments */
+    @media (max-width: 768px) {
+      .prints-container {
+        padding: calc(var(--header-height, 65px) + 10px) 14px 16px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .top-right-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .stage {
+        --fb: 9px;
+        min-height: 430px;
+        padding: 36px 0 24px;
+      }
+
+      .price-badge {
+        top: -26px;
+        left: -20px;
+        width: 82px;
+        height: 82px;
+      }
+
+      .price-badge-size {
+        font-size: 13px;
+      }
+
+      .price-badge-value {
+        font-size: 18px;
+      }
+
+      .nav-btn {
+        width: 34px;
+        height: 34px;
+      }
+
+      .nav-prev { left: 4px; }
+      .nav-next { right: 4px; }
+
+      .bottom-bar {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 8px 0 14px;
+      }
+
+      .format-switcher {
+        order: 1;
+      }
+
+      .add-btn {
+        order: 2;
+        margin-left: auto;
+      }
+
+      .thumbs-strip {
+        order: 3;
+        flex-basis: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER DO PORTFÓLIO (MESMA ESTRUTURA DE ILUSTRAÇÕES, EM BRANCO E PRETO) -->
+  <header class="header">
+    <div class="header-container">
+      <a href="../index.html" class="header-logo-link" aria-label="Renan W. Santana (Ren-San) Home">
+        <img id="ren-header-logo-frame" src="../assets/images/1.svg" alt="REN Logo Animado" class="header-ren-animated">
+      </a>
+
+      <nav class="nav-menu">
+        <a href="../index.html" class="nav-link" data-i18n="nav.design">Design</a>
+        <a href="../ilustracoes.html" class="nav-link" data-i18n="nav.illustrations">Ilustrações</a>
+        <a href="index.html" class="nav-link active">Produtos</a>
+        <a href="../index.html#sobre" class="nav-link" data-i18n="nav.about">Sobre</a>
+        <a href="../contato.html" class="nav-link" data-i18n="nav.contact">Contato</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="social-links">
+          <a href="https://cara.app/rensan" target="_blank" aria-label="Cara.app">Ca</a>
+          <a href="https://www.behance.net/rennsant" target="_blank" aria-label="Behance">Be</a>
+          <a href="https://www.instagram.com/rensanart/" target="_blank" aria-label="Instagram">Ig</a>
+          <a href="https://www.linkedin.com/in/renan-santana-4514b31b9/" target="_blank" aria-label="LinkedIn">In</a>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Seletor de idioma / Language selector">
+          <button type="button" class="lang-btn active" data-lang="pt" aria-label="Português">PT</button>
+          <span class="lang-divider">/</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="prints-container">
+    <div class="top-bar">
+      <div>
+        <span id="counterText">01 / 30</span>
+        <span> · </span>
+        <span id="titleText" class="print-title">CAOS 10</span>
+        <span id="typeTag" class="tag-pill tag-oc">OC</span>
+        <span id="featuredTag" class="tag-featured" title="Destaque" style="display: none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15" aria-label="Destaque">
+            <polygon points="12,1.5 13.84,7.57 19.42,4.58 16.43,10.16 22.5,12 16.43,13.84 19.42,19.42 13.84,16.43 12,22.5 10.16,16.43 4.58,19.42 7.57,13.84 1.5,12 7.57,10.16 4.58,4.58 10.16,7.57"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="top-right-actions">
+        <div id="versionPill" class="version-pill">
+          <button class="ver-btn active" type="button" data-ver="0">VERSÃO A</button>
+          <button class="ver-btn" type="button" data-ver="1">VERSÃO B</button>
+        </div>
+
+        <button id="viewToggleBtn" class="view-toggle-btn" type="button" title="Ver todas as artes em grade">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+          </svg>
+          <span id="viewToggleText">VER TODAS (30)</span>
+        </button>
+
+        <button id="cartPill" class="cart-pill empty" type="button">
+          <span id="cartPillText">PEDIDO (0)</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="stage" class="stage">
+      <div id="shadowAmbient" class="shadow-ambient"></div>
+      <div id="shadowPlane" class="shadow-plane"></div>
+
+      <!-- Suggested alternate version peeking behind -->
+      <div id="altPeek" class="alt-frame-peek" title="Clique para ver a outra versão">
+        <div class="alt-frame-peek-inner">
+          <img id="altImage" alt="" />
+        </div>
+        <span id="altTag" class="alt-tag">VER B</span>
+      </div>
+
+      <!-- Main 3D Frame -->
+      <div id="frame3d" class="frame-3d">
+        <div id="priceBadge" class="price-badge">
+          <span id="priceSize" class="price-badge-size">A3</span>
+          <span id="priceValue" class="price-badge-value">R$55</span>
+        </div>
+
+        <div class="face rail-front rail-top"></div>
+        <div class="face rail-front rail-bottom"></div>
+        <div class="face rail-front rail-left"></div>
+        <div class="face rail-front rail-right"></div>
+
+        <div class="face side-left"></div>
+        <div class="face side-right"></div>
+        <div class="face side-top"></div>
+        <div class="face side-bottom"></div>
+        <div class="face side-back"></div>
+
+        <div class="face rabbet-left"></div>
+        <div class="face rabbet-right"></div>
+        <div class="face rabbet-top"></div>
+        <div class="face rabbet-bottom"></div>
+
+        <div id="artSlot" class="art-slot">
+          <img id="artImage" alt="" />
+        </div>
+
+        <div class="glass-reflection">
+          <div id="glassSheen" class="glass-sheen"></div>
+          <div class="glass-edge"></div>
+        </div>
+      </div>
+
+      <button id="prevBtn" class="nav-btn nav-prev" type="button" aria-label="Anterior">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <button id="nextBtn" class="nav-btn nav-next" type="button" aria-label="Próximo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="formatSwitcher" class="format-switcher">
+        <button class="format-btn active" type="button" data-size="a3">A3 · R$55</button>
+        <button class="format-btn" type="button" data-size="a4">A4 · R$30</button>
+        <button class="format-btn" type="button" data-size="square">1:1 · R$30</button>
+      </div>
+
+      <button id="addBtn" class="add-btn" type="button">+ ADICIONAR</button>
+
+      <div id="thumbsStrip" class="thumbs-strip"></div>
+    </div>
+
+    <div id="allPrintsGrid" class="all-prints-grid"></div>
+  </main>
+
+  <!-- Order Summary Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop">
+    <div class="drawer" role="dialog" aria-label="Resumo do Pedido">
+      <div class="drawer-header">
+        <span class="drawer-title">SEU PEDIDO</span>
+        <button id="drawerClose" class="drawer-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div id="drawerItems" class="drawer-items"></div>
+
+      <div class="drawer-footer">
+        <div id="promoHint" class="promo-hint">Adicione 3+ prints para ganhar 10% de desconto</div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="subtotalVal">R$ 0,00</span>
+        </div>
+        <div id="discountRow" class="summary-row discount" style="display: none;">
+          <span>Desconto (10% · 3+)</span>
+          <span id="discountVal">-R$ 0,00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="totalVal">R$ 0,00</span>
+        </div>
+        <div class="freight-note">Frete a combinar via WhatsApp</div>
+        <button id="checkoutBtn" class="checkout-btn" type="button" disabled>FAZER PEDIDO NO WHATSAPP</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_PATH = '../assets/PRINTS VENDA/';
+
+    const PRINTS = [
+      // Destaques
+      { title: 'CAOS 10',         type: 'OC',     featured: true, orientation: 'vertical',   versions: ['CAOS 10.png', 'CAOS 10 B.png'] },
+      { title: 'VIOL 7',          type: 'OC',     featured: true, orientation: 'horizontal', versions: ['VIO 7.png'] },
+      { title: 'CAOS 9',          type: 'OC',     featured: true, orientation: 'vertical',   versions: ['CAOS 9.png'] },
+      { title: 'GIL FAN 4',       type: 'FANART', featured: true, orientation: 'vertical',   versions: ['GIL FAN 4.png'] },
+      { title: 'VIOL-CAOS 2',     type: 'OC',     featured: true, orientation: 'vertical',   versions: ['VIO-CAOS 2.png'] },
+      { title: 'VIOL 4',          type: 'OC',     featured: true, orientation: 'vertical',   versions: ['VIO 4.png', 'VIO 4 B.png'] },
+
+      // Demais prints (ordem misturada)
+      { title: 'SAMURAI GIRL 1',  type: 'OC',     orientation: 'vertical',   versions: ['SAMURAI GIRL 1.png'] },
+      { title: 'CAOS 3',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 3.png'] },
+      { title: 'ERZA FAN 4',      type: 'FANART', orientation: 'horizontal', versions: ['ERZA FAN 4.png'] },
+      { title: 'AKIRA FAN 1',     type: 'FANART', orientation: 'vertical',   versions: ['AKIRA FAN 1.png'] },
+      { title: 'EBONY 1',         type: 'OC',     orientation: 'square',     versions: ['EBONY 1.png'] },
+      { title: 'VIOL 1',          type: 'OC',     orientation: 'vertical',   versions: ['VIO 1.png'] },
+      { title: 'CROSTA 1',        type: 'OC',     orientation: 'vertical',   versions: ['CROSTA 1.png'] },
+      { title: 'VAGABOND FAN 0',  type: 'FANART', orientation: 'horizontal', versions: ['VAGABOND FAN 0.png'] },
+      { title: 'CAOS 6',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 6.png'] },
+      { title: 'VIOL 6',          type: 'OC',     orientation: 'vertical',   versions: ['VIO 6.png', 'VIO 6 B.png'] },
+      { title: 'VIOL-CAOS 1',     type: 'OC',     orientation: 'horizontal', versions: ['VIO-CAOS 1.png'] },
+      { title: 'MADA. FAN 3',     type: 'FANART', orientation: 'vertical',   versions: ['MADA. FAN 3.png'] },
+      { title: 'CAOS 1',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 1.png'] },
+      { title: 'VIOL 5',          type: 'OC',     orientation: 'horizontal', versions: ['VIO 5.png'] },
+      { title: 'PSCIO FAN 2',     type: 'FANART', orientation: 'vertical',   versions: ['PSCIO FAN 2.png'] },
+      { title: 'VIOL 2',          type: 'OC',     orientation: 'vertical',   versions: ['VIO 2.png'] },
+      { title: 'CAOS 8',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 8.png'] },
+      { title: 'VIOL 9',          type: 'OC',     orientation: 'horizontal', versions: ['VIO 9.png'] },
+      { title: 'CAOS 4',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 4.png'] },
+      { title: 'VIOL 3',          type: 'OC',     orientation: 'vertical',   versions: ['VIO 3.png'] },
+      { title: 'VIOL 8',          type: 'OC',     orientation: 'vertical',   versions: ['VIO 8.png'] },
+      { title: 'CAOS 2',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 2.png'] },
+      { title: 'CAOS 5',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 5.png'] },
+      { title: 'CAOS 7',          type: 'OC',     orientation: 'vertical',   versions: ['CAOS 7.png'] }
+    ];
+
+    const DIMENSIONS = {
+      'a3-vertical':   { w: '520px', h: '736px', mw: '250px', mh: '354px', size: 'A3',  price: 'R$55' },
+      'a3-horizontal': { w: '736px', h: '520px', mw: '300px', mh: '212px', size: 'A3',  price: 'R$55' },
+      'a4-vertical':   { w: '412px', h: '584px', mw: '210px', mh: '298px', size: 'A4',  price: 'R$30' },
+      'a4-horizontal': { w: '584px', h: '412px', mw: '260px', mh: '184px', size: 'A4',  price: 'R$30' },
+      'square':        { w: '540px', h: '540px', mw: '250px', mh: '250px', size: '1:1', price: 'R$30' }
+    };
+
+    const stage = document.getElementById('stage');
+    const frame3d = document.getElementById('frame3d');
+    const shadowPlane = document.getElementById('shadowPlane');
+    const shadowAmbient = document.getElementById('shadowAmbient');
+    const glassSheen = document.getElementById('glassSheen');
+    const artImage = document.getElementById('artImage');
+    const altPeek = document.getElementById('altPeek');
+    const altImage = document.getElementById('altImage');
+    const altTag = document.getElementById('altTag');
+    const priceBadge = document.getElementById('priceBadge');
+    const priceSize = document.getElementById('priceSize');
+    const priceValue = document.getElementById('priceValue');
+    const counterText = document.getElementById('counterText');
+    const titleText = document.getElementById('titleText');
+    const typeTag = document.getElementById('typeTag');
+    const featuredTag = document.getElementById('featuredTag');
+    const versionPill = document.getElementById('versionPill');
+    const formatSwitcher = document.getElementById('formatSwitcher');
+    const thumbsStrip = document.getElementById('thumbsStrip');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const addBtn = document.getElementById('addBtn');
+    const cartPill = document.getElementById('cartPill');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerClose = document.getElementById('drawerClose');
+    const drawerItems = document.getElementById('drawerItems');
+    const promoHint = document.getElementById('promoHint');
+    const subtotalVal = document.getElementById('subtotalVal');
+    const discountRow = document.getElementById('discountRow');
+    const discountVal = document.getElementById('discountVal');
+    const totalVal = document.getElementById('totalVal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const viewToggleBtn = document.getElementById('viewToggleBtn');
+    const viewToggleText = document.getElementById('viewToggleText');
+    const allPrintsGrid = document.getElementById('allPrintsGrid');
+    const bottomBar = document.querySelector('.bottom-bar');
+
+    let isGridView = false;
+
+    const WHATSAPP_NUMBER = '5519981929803';
+    const SIZE_PRICES = { a3: 55, a4: 30, square: 30 };
+    const SIZE_LABELS = { a3: 'A3', a4: 'A4', square: '1:1' };
+
+    const cart = []; // { key, printIndex, title, versionLabel, file, sizeLabel, unitPrice, qty }
+
+    let currentIndex = 0;
+    let currentVersion = 0;
+    let currentSize = 'a3'; // 'a3' | 'a4' | 'square'
+    let switchImpulse = 0;
+
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let userRotY = 0;
+    let userRotX = 0;
+    let targetUserRotY = 0;
+    let targetUserRotX = 0;
+
+    function getSrc(filename) {
+      return BASE_PATH + encodeURIComponent(filename);
+    }
+
+    function applyFormat() {
+      const print = PRINTS[currentIndex];
+      let key;
+      if (print.orientation === 'square') {
+        key = 'square';
+        currentSize = 'square';
+      } else {
+        if (currentSize === 'square') currentSize = 'a3';
+        key = `${currentSize}-${print.orientation}`;
+      }
+
+      const dim = DIMENSIONS[key];
+      const isMobile = window.innerWidth <= 768;
+      stage.style.setProperty('--fw', isMobile ? dim.mw : dim.w);
+      stage.style.setProperty('--fh', isMobile ? dim.mh : dim.h);
+      priceSize.textContent = dim.size;
+      priceValue.textContent = dim.price;
+
+      formatSwitcher.querySelectorAll('.format-btn').forEach((btn) => {
+        const s = btn.dataset.size;
+        btn.disabled = (print.orientation === 'square' && s !== 'square') ||
+                       (print.orientation !== 'square' && s === 'square');
+        btn.classList.toggle('active', s === currentSize);
+      });
+    }
+
+    function renderPrint() {
+      const print = PRINTS[currentIndex];
+      const hasVersions = print.versions.length > 1;
+      if (currentVersion >= print.versions.length) currentVersion = 0;
+
+      const activeFile = print.versions[currentVersion];
+      artImage.src = getSrc(activeFile);
+
+      counterText.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${PRINTS.length}`;
+      titleText.textContent = print.title;
+      typeTag.textContent = print.type;
+      typeTag.className = 'tag-pill ' + (print.type === 'FANART' ? 'tag-fanart' : 'tag-oc');
+      featuredTag.style.display = print.featured ? 'inline-flex' : 'none';
+
+      // Suggested alternate version behind the main frame
+      if (hasVersions) {
+        const altIndex = currentVersion === 0 ? 1 : 0;
+        altImage.src = getSrc(print.versions[altIndex]);
+        altTag.textContent = altIndex === 1 ? 'VER B' : 'VER A';
+        altPeek.classList.add('visible');
+        versionPill.classList.add('visible');
+        versionPill.querySelectorAll('.ver-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.ver) === currentVersion);
+        });
+      } else {
+        altPeek.classList.remove('visible');
+        versionPill.classList.remove('visible');
+      }
+
+      applyFormat();
+
+      // Update active thumbnail
+      thumbsStrip.querySelectorAll('.thumb-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === currentIndex);
+        if (idx === currentIndex) {
+          el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    function buildThumbnails() {
+      thumbsStrip.innerHTML = '';
+      PRINTS.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'thumb-item' + (p.featured ? ' is-featured' : '');
+        btn.title = `${p.title} (${p.type})`;
+
+        const img = document.createElement('img');
+        img.src = getSrc(p.versions[0]);
+        img.alt = p.title;
+        img.loading = 'lazy';
+        btn.appendChild(img);
+
+        if (p.versions.length > 1) {
+          const letters = p.versions.map((_, i) => String.fromCharCode(65 + i)).join('/');
+          const badge = document.createElement('span');
+          badge.className = 'thumb-badge';
+          badge.textContent = letters;
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', () => {
+          const dir = idx > currentIndex ? 1 : -1;
+          currentIndex = idx;
+          currentVersion = 0;
+          switchImpulse = dir * 16;
+          renderPrint();
+        });
+
+        thumbsStrip.appendChild(btn);
+      });
+    }
+
+    function goTo(index, dir = 0) {
+      const len = PRINTS.length;
+      currentIndex = ((index % len) + len) % len;
+      currentVersion = 0;
+      switchImpulse = (dir || 1) * 16;
+      renderPrint();
+    }
+
+    function toggleVersion(targetVer) {
+      const print = PRINTS[currentIndex];
+      if (print.versions.length < 2) return;
+      currentVersion = targetVer !== undefined ? targetVer : (currentVersion === 0 ? 1 : 0);
+      switchImpulse = currentVersion === 1 ? 18 : -18;
+      renderPrint();
+    }
+
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(currentIndex - 1, -1); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(currentIndex + 1, 1); });
+
+    altPeek.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleVersion();
+    });
+
+    versionPill.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ver-btn');
+      if (!btn) return;
+      toggleVersion(Number(btn.dataset.ver));
+    });
+
+    formatSwitcher.addEventListener('click', (e) => {
+      const btn = e.target.closest('.format-btn');
+      if (!btn || btn.disabled) return;
+      currentSize = btn.dataset.size;
+      applyFormat();
+    });
+
+    function formatBRL(val) {
+      return 'R$ ' + val.toFixed(2).replace('.', ',');
+    }
+
+    function getCartTotals() {
+      let totalQty = 0;
+      let subtotal = 0;
+      cart.forEach((item) => {
+        totalQty += item.qty;
+        subtotal += item.unitPrice * item.qty;
+      });
+      const hasDiscount = totalQty >= 3;
+      const discount = hasDiscount ? subtotal * 0.10 : 0;
+      const total = subtotal - discount;
+      return { totalQty, subtotal, discount, total, hasDiscount };
+    }
+
+    function updateCartUI() {
+      const { totalQty, subtotal, discount, total, hasDiscount } = getCartTotals();
+
+      // Top-right pill
+      cartPill.classList.toggle('empty', totalQty === 0);
+      cartPill.innerHTML = totalQty === 0
+        ? '<span>PEDIDO (0)</span>'
+        : `<span>PEDIDO (${totalQty}) · ${formatBRL(total)}</span>` +
+          (hasDiscount ? '<span class="cart-discount-tag">-10%</span>' : '');
+
+      // Thumbnail selected dots
+      thumbsStrip.querySelectorAll('.thumb-item').forEach((el, idx) => {
+        const count = cart.reduce((sum, it) => sum + (it.printIndex === idx ? it.qty : 0), 0);
+        let dot = el.querySelector('.thumb-selected-dot');
+        if (count > 0) {
+          if (!dot) {
+            dot = document.createElement('span');
+            dot.className = 'thumb-selected-dot';
+            el.appendChild(dot);
+          }
+          dot.textContent = count;
+        } else if (dot) {
+          dot.remove();
+        }
+      });
+
+      // Drawer items
+      if (cart.length === 0) {
+        drawerItems.innerHTML = '<div class="drawer-empty">Nenhum print selecionado ainda.<br/>Escolha suas artes no carrossel e clique em <strong>+ ADICIONAR</strong>.</div>';
+      } else {
+        drawerItems.innerHTML = '';
+        cart.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'cart-item';
+          row.innerHTML = `
+            <img src="${getSrc(item.file)}" alt="${item.title}" />
+            <div class="cart-item-info">
+              <div class="cart-item-title">${item.title}${item.versionLabel ? ' [' + item.versionLabel + ']' : ''}</div>
+              <div class="cart-item-meta">${item.sizeLabel} · ${formatBRL(item.unitPrice)}</div>
+            </div>
+            <div class="cart-qty">
+              <button class="qty-btn" type="button" data-act="dec" data-idx="${idx}">−</button>
+              <span class="qty-val">${item.qty}</span>
+              <button class="qty-btn" type="button" data-act="inc" data-idx="${idx}">+</button>
+            </div>
+          `;
+          drawerItems.appendChild(row);
+        });
+      }
+
+      // Summary totals
+      subtotalVal.textContent = formatBRL(subtotal);
+      discountRow.style.display = hasDiscount ? 'flex' : 'none';
+      discountVal.textContent = '-' + formatBRL(discount);
+      totalVal.textContent = formatBRL(total);
+      checkoutBtn.disabled = totalQty === 0;
+
+      if (hasDiscount) {
+        promoHint.className = 'promo-hint active';
+        promoHint.textContent = 'Desconto de 10% aplicado (3+ prints)!';
+      } else {
+        const missing = 3 - totalQty;
+        promoHint.className = 'promo-hint';
+        promoHint.textContent = totalQty === 0
+          ? 'Adicione 3+ prints para ganhar 10% de desconto'
+          : `Falta${missing > 1 ? 'm' : ''} ${missing} print${missing > 1 ? 's' : ''} para 10% de desconto`;
+      }
+    }
+
+    addBtn.addEventListener('click', () => {
+      const print = PRINTS[currentIndex];
+      const hasVersions = print.versions.length > 1;
+      const versionLabel = hasVersions ? (currentVersion === 0 ? 'Ver. A' : 'Ver. B') : '';
+      const file = print.versions[currentVersion];
+      const sizeKey = print.orientation === 'square' ? 'square' : currentSize;
+      const sizeLabel = SIZE_LABELS[sizeKey];
+      const unitPrice = SIZE_PRICES[sizeKey];
+      const key = `${currentIndex}-${currentVersion}-${sizeKey}`;
+
+      const existing = cart.find((it) => it.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ key, printIndex: currentIndex, title: print.title, versionLabel, file, sizeLabel, unitPrice, qty: 1 });
+      }
+
+      updateCartUI();
+      addBtn.classList.add('added');
+      addBtn.textContent = '✓ ADICIONADO';
+      setTimeout(() => {
+        addBtn.classList.remove('added');
+        addBtn.textContent = '+ ADICIONAR';
+      }, 900);
+    });
+
+    drawerItems.addEventListener('click', (e) => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const act = btn.dataset.act;
+      if (!cart[idx]) return;
+      if (act === 'inc') {
+        cart[idx].qty += 1;
+      } else if (act === 'dec') {
+        cart[idx].qty -= 1;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      }
+      updateCartUI();
+    });
+
+    cartPill.addEventListener('click', () => drawerBackdrop.classList.add('open'));
+    drawerClose.addEventListener('click', () => drawerBackdrop.classList.remove('open'));
+    drawerBackdrop.addEventListener('click', (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.remove('open');
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+      const { subtotal, discount, total, hasDiscount } = getCartTotals();
+      const lines = [
+        'Olá! Gostaria de fazer um pedido de prints:',
+        ''
+      ];
+      cart.forEach((item) => {
+        const ver = item.versionLabel ? ` [${item.versionLabel}]` : '';
+        lines.push(`• ${item.qty}x ${item.title}${ver} (${item.sizeLabel}) — ${formatBRL(item.unitPrice * item.qty)}`);
+      });
+      lines.push('');
+      lines.push(`Subtotal: ${formatBRL(subtotal)}`);
+      if (hasDiscount) {
+        lines.push(`Desconto (10% - 3+ prints): -${formatBRL(discount)}`);
+      }
+      lines.push(`Total: ${formatBRL(total)}`);
+      lines.push('');
+      lines.push('Obs: Frete a combinar.');
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    });
+
+    window.addEventListener('resize', applyFormat);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goTo(currentIndex - 1, -1);
+      if (e.key === 'ArrowRight') goTo(currentIndex + 1, 1);
+    });
+
+    // Interactive 3D drag
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.nav-btn, #altPeek')) return;
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      stage.classList.add('dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      targetUserRotY = Math.max(-24, Math.min(24, dx * 0.18));
+      targetUserRotX = Math.max(-14, Math.min(14, -dy * 0.14));
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove('dragging');
+      targetUserRotY = 0;
+      targetUserRotX = 0;
+    });
+
+    buildThumbnails();
+    renderPrint();
+    updateCartUI();
+
+    function buildGrid() {
+      allPrintsGrid.innerHTML = '';
+      PRINTS.forEach((p, idx) => {
+        const isSquare = p.orientation === 'square';
+        const isHoriz = p.orientation === 'horizontal';
+        const card = document.createElement('div');
+        card.className = 'grid-card' + (isHoriz ? ' is-horizontal' : '') + (isSquare ? ' is-square' : '');
+        const defaultSize = isSquare ? 'square' : 'a3';
+        const unitPrice = SIZE_PRICES[defaultSize];
+        const sizeLabel = SIZE_LABELS[defaultSize];
+
+        const frame = document.createElement('div');
+        frame.className = 'grid-card-frame';
+        const letters = p.versions.map((_, i) => String.fromCharCode(65 + i)).join(' / ');
+        const typeCls = p.type === 'FANART' ? 'tag-fanart' : 'tag-oc';
+        const starSvg = '<span class="tag-featured" title="Destaque" style="margin-left:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15" aria-label="Destaque"><polygon points="12,1.5 13.84,7.57 19.42,4.58 16.43,10.16 22.5,12 16.43,13.84 19.42,19.42 13.84,16.43 12,22.5 10.16,16.43 4.58,19.42 7.57,13.84 1.5,12 7.57,10.16 4.58,4.58 10.16,7.57"/></svg></span>';
+        frame.innerHTML = `
+          <div class="grid-card-art">
+            <img src="${getSrc(p.versions[0])}" alt="${p.title}" loading="lazy" />
+          </div>
+          <div class="grid-card-badges">
+            <span class="tag-pill ${typeCls}">${p.type}</span>
+            ${p.featured ? starSvg : ''}
+          </div>
+          ${p.versions.length > 1 ? `<span class="grid-card-versions">VERSÕES ${letters}</span>` : ''}
+        `;
+        frame.addEventListener('click', () => {
+          currentIndex = idx;
+          currentVersion = 0;
+          setGridView(false);
+          renderPrint();
+        });
+
+        const footer = document.createElement('div');
+        footer.className = 'grid-card-footer';
+        footer.innerHTML = `
+          <div class="grid-card-info">
+            <div class="grid-card-title">${p.title}</div>
+            <div class="grid-card-price">${sizeLabel} · ${formatBRL(unitPrice)}</div>
+          </div>
+        `;
+
+        const quickAdd = document.createElement('button');
+        quickAdd.type = 'button';
+        quickAdd.className = 'grid-add-btn';
+        quickAdd.textContent = '+ ADD';
+        quickAdd.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const hasVersions = p.versions.length > 1;
+          const versionLabel = hasVersions ? 'Ver. A' : '';
+          const key = `${idx}-0-${defaultSize}`;
+          const existing = cart.find((it) => it.key === key);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({
+              key,
+              printIndex: idx,
+              title: p.title,
+              versionLabel,
+              file: p.versions[0],
+              sizeLabel,
+              unitPrice,
+              qty: 1
+            });
+          }
+          updateCartUI();
+          quickAdd.textContent = '✓';
+          setTimeout(() => { quickAdd.textContent = '+ ADD'; }, 700);
+        });
+
+        footer.appendChild(quickAdd);
+        card.appendChild(frame);
+        card.appendChild(footer);
+        allPrintsGrid.appendChild(card);
+      });
+    }
+
+    function setGridView(active) {
+      isGridView = active;
+      viewToggleBtn.classList.toggle('active', active);
+      viewToggleText.textContent = active ? 'MODO 3D' : 'VER TODAS (30)';
+      stage.style.display = active ? 'none' : 'flex';
+      bottomBar.style.display = active ? 'none' : 'flex';
+      allPrintsGrid.classList.toggle('visible', active);
+      if (active && allPrintsGrid.children.length === 0) {
+        buildGrid();
+      }
+    }
+
+    viewToggleBtn.addEventListener('click', () => setGridView(!isGridView));
+
+    const startTime = performance.now();
+    function animate(now) {
+      const t = (now - startTime) * 0.001;
+
+      userRotY += (targetUserRotY - userRotY) * 0.08;
+      userRotX += (targetUserRotX - userRotX) * 0.08;
+      switchImpulse *= 0.88;
+
+      const autoRotY = Math.sin(t * 0.85) * 11;
+      const autoRotX = Math.cos(t * 0.65) * 2.5 + 1.5;
+
+      const rotY = autoRotY + userRotY + switchImpulse;
+      const rotX = autoRotX + userRotX;
+
+      frame3d.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+      // Suggested alternate version peeking behind reacts gently in 3D
+      if (altPeek.classList.contains('visible')) {
+        const px = (110 + rotY * 1.1).toFixed(2);
+        const py = (24 - rotX * 0.8).toFixed(2);
+        const pRotY = (-8 + rotY * 0.45).toFixed(2);
+        altPeek.style.transform = `translate3d(${px}px, ${py}px, -130px) rotateY(${pRotY}deg) scale(0.92)`;
+      }
+
+      const sx = (-rotY * 2.1).toFixed(2);
+      const sy = (26 + rotX * 1.6).toFixed(2);
+      const scaleX = (0.96 - Math.abs(rotY) * 0.0025).toFixed(3);
+
+      shadowPlane.style.transform = `translate3d(${sx}px, ${sy}px, -70px) scaleX(${scaleX})`;
+      shadowAmbient.style.transform = `translate3d(${(sx * 0.6).toFixed(2)}px, ${(Number(sy) + 12).toFixed(2)}px, -90px) scaleX(${scaleX})`;
+
+      const gx = (rotY * 3.2).toFixed(2);
+      const gy = (-rotX * 2.4).toFixed(2);
+      glassSheen.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+
+      const bx = (rotY * 0.6).toFixed(2);
+      const by = (-rotX * 0.6 + Math.sin(t * 1.7) * 3).toFixed(2);
+      const bRot = (-8 + rotY * 0.4).toFixed(2);
+      priceBadge.style.transform = `translate3d(${bx}px, ${by}px, 42px) rotate(${bRot}deg)`;
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+    // Animação ping-pong do logo no header (1 -> 11 -> 1)
+    const logoHeaderImg = document.getElementById('ren-header-logo-frame');
+    if (logoHeaderImg) {
+      const logoFrames = Array.from({ length: 11 }, (_, i) => `../assets/images/${i + 1}.svg`);
+      let currentFrame = 0;
+      let direction = 1;
+      function playPingPongSequence() {
+        currentFrame += direction;
+        if (currentFrame >= logoFrames.length - 1) {
+          currentFrame = logoFrames.length - 1;
+          direction = -1;
+        } else if (currentFrame <= 0) {
+          currentFrame = 0;
+          direction = 1;
+        }
+        logoHeaderImg.src = logoFrames[currentFrame];
+        setTimeout(playPingPongSequence, currentFrame === 4 ? 1000 : 200);
+      }
+      setTimeout(playPingPongSequence, 200);
+    }
+  </script>
+</body>
+</html>
