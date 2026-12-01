@@ -100,26 +100,18 @@
 
     .shadow-plane {
       position: absolute;
-      width: calc(var(--fw) - 24px);
-      height: calc(var(--fh) - 24px);
+      width: calc(var(--fw) - 18px);
+      height: calc(var(--fh) - 18px);
       border-radius: 4px;
-      background: rgba(0, 0, 0, 0.08);
-      box-shadow: 0 0 44px 16px rgba(0, 0, 0, 0.12);
+      background: transparent;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16), 0 8px 18px rgba(0, 0, 0, 0.08);
       pointer-events: none;
       will-change: transform;
       transition: width 0.25s ease, height 0.25s ease;
     }
 
     .shadow-ambient {
-      position: absolute;
-      width: calc(var(--fw) - 16px);
-      height: calc(var(--fh) - 16px);
-      border-radius: 6px;
-      background: transparent;
-      box-shadow: 0 0 68px 24px rgba(0, 0, 0, 0.05);
-      pointer-events: none;
-      will-change: transform;
-      transition: width 0.25s ease, height 0.25s ease;
+      display: none;
     }
 
     /* Suggested alternate version peeking behind the main frame */
@@ -661,13 +653,24 @@
       border-color: #16a34a;
     }
 
-    /* Top prominent discount banner */
+    /* Order status & discount bar below mockup */
+    .order-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 10px;
+      z-index: 30;
+    }
+
+    /* Prominent discount banner */
     .top-discount-banner {
       display: none;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin: 10px auto 0;
+      margin: 0;
       padding: 8px 18px;
       border-radius: 9999px;
       font-size: 12px;
@@ -1397,14 +1400,8 @@
           </svg>
           <span id="viewToggleText">VER TODAS (30)</span>
         </button>
-
-        <button id="cartPill" class="cart-pill empty" type="button">
-          <span id="cartPillText">PEDIDO (0)</span>
-        </button>
       </div>
     </div>
-
-    <button id="topDiscountBanner" class="top-discount-banner" type="button" title="Abrir resumo do pedido"></button>
 
     <div id="stage" class="stage">
       <div id="shadowAmbient" class="shadow-ambient"></div>
@@ -1471,6 +1468,13 @@
           <polyline points="9 18 15 12 9 6"></polyline>
         </svg>
       </button>
+    </div>
+
+    <div class="order-status-bar">
+      <button id="cartPill" class="cart-pill empty" type="button">
+        <span id="cartPillText">PEDIDO (0)</span>
+      </button>
+      <button id="topDiscountBanner" class="top-discount-banner" type="button" title="Abrir resumo do pedido"></button>
     </div>
 
     <p id="frameNotice" class="frame-notice">* Apenas o print (não acompanha a estrutura do quadro)</p>
@@ -2111,7 +2115,7 @@
         const starSvg = '<span class="tag-featured" title="Destaque" style="margin-left:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15" aria-label="Destaque"><polygon points="12,1.5 13.84,7.57 19.42,4.58 16.43,10.16 22.5,12 16.43,13.84 19.42,19.42 13.84,16.43 12,22.5 10.16,16.43 4.58,19.42 7.57,13.84 1.5,12 7.57,10.16 4.58,4.58 10.16,7.57"/></svg></span>';
         frame.innerHTML = `
           <div class="grid-card-art">
-            <img src="${getThumbSrc(p.versions[0])}" alt="${p.title}" loading="lazy" decoding="async" />
+            <img src="${getSrc(p.versions[0])}" alt="${p.title}" loading="lazy" decoding="async" />
           </div>
           <div class="grid-card-badges">
             <span class="tag-pill ${typeCls}">${p.type}</span>
@@ -2213,12 +2217,11 @@
         altPeek.style.transform = `translate3d(${px}px, ${py}px, -130px) rotateY(${pRotY}deg) scale(0.92)`;
       }
 
-      const sx = (-rotY * 2.1).toFixed(2);
-      const sy = (26 + rotX * 1.6).toFixed(2);
-      const scaleX = (0.96 - Math.abs(rotY) * 0.0025).toFixed(3);
+      const sx = (-rotY * 0.85).toFixed(2);
+      const sy = (6 + rotX * 0.6).toFixed(2);
+      const scaleX = (0.98 - Math.abs(rotY) * 0.002).toFixed(3);
 
-      shadowPlane.style.transform = `translate3d(${sx}px, ${sy}px, -70px) scaleX(${scaleX})`;
-      shadowAmbient.style.transform = `translate3d(${(sx * 0.6).toFixed(2)}px, ${(Number(sy) + 12).toFixed(2)}px, -90px) scaleX(${scaleX})`;
+      shadowPlane.style.transform = `translate3d(${sx}px, ${sy}px, -22px) scaleX(${scaleX})`;
 
       const gx = (rotY * 3.2).toFixed(2);
       const gy = (-rotX * 2.4).toFixed(2);
